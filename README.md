@@ -19,7 +19,7 @@ Every number comes with **its own error bar and a grade**, so you know how far t
 
 ## Try it in your browser
 
-**Live demo:** `https://<your-username>.github.io/honest-ruler/` *(enabled after you push, see the setup note below)*
+**Live demo:** `https://soham0777.github.io/honest-ruler/` *(enabled after you push, see the setup note below)*
 
 Open the page, press **Run demo**, and watch HonestRuler find an A4 sheet and measure two objects, with
 the known answers shown for comparison. Then try **My webcam** or **Upload a photo**.
@@ -59,7 +59,7 @@ The point of the table is the uncertainty column, not any single feature.*
 ## Quick start
 
 ```powershell
-git clone https://github.com/<your-username>/honest-ruler.git
+git clone https://github.com/soham0777/honest-ruler.git
 cd honest-ruler
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
@@ -183,7 +183,7 @@ node tests-js/vision.test.js       # JavaScript: 9 tests for the browser kernels
 1. Push this repository to GitHub.
 2. In the repository, go to **Settings → Pages**.
 3. Set **Source** to *Deploy from a branch*, **Branch** to `main`, and **Folder** to `/docs`.
-4. The site appears at `https://<your-username>.github.io/honest-ruler/` after a minute or two.
+4. The site appears at `https://soham0777.github.io/honest-ruler/` after a minute or two.
 
 ## License
 
