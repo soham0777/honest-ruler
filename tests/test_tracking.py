@@ -32,3 +32,17 @@ def test_new_object_gets_new_id_and_old_one_expires():
     assert list(tracker._tracks) == [2]  # still within the 2-frame grace period
     tracker.update([])
     assert tracker._tracks == {}  # third missed frame drops it
+
+
+def test_live_overlay_shows_the_track_median_not_the_latest_frame():
+    from dataclasses import replace
+
+    from honest_ruler.cli import display_tracks
+
+    tracker = Tracker(window=15)
+    base = _measurements([CARD])[0]
+    for length in (85.0, 86.0, 85.5, 85.6, 99.0):          # one wild frame at the end
+        pairs = tracker.update([replace(base, length_mm=length)])
+    shown, labels = display_tracks(pairs)
+    assert shown[0].length_mm == 85.6                       # the median, not 99.0
+    assert labels[0].startswith("1 ")

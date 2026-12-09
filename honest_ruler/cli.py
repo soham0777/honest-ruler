@@ -5,6 +5,7 @@ import json
 import os
 import sys
 import time
+from dataclasses import replace
 from typing import Optional, Tuple
 
 import cv2
@@ -19,6 +20,16 @@ from .tracking import Tracker
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+
+
+def display_tracks(pairs):
+    """What the live overlay shows: each track's median over its window (as the browser app does), not one noisy frame."""
+    shown, labels = [], []
+    for track, m in pairs:
+        s = track.smoothed()
+        shown.append(replace(m, length_mm=s["length_mm"], width_mm=s["width_mm"], area_mm2=s["area_mm2"]))
+        labels.append(f"{track.track_id} {s['state']}")
+    return shown, labels
 
 def _parse_roi(text: Optional[str]) -> Optional[Tuple[int, int, int, int]]:
     if not text:
@@ -112,11 +123,7 @@ def cmd_live(args) -> int:
                 measurements = measure_objects(frame, cal, roi=args.roi)
                 pairs = tracker.update(measurements)
 
-            labels, shown = [], []
-            for track, m in pairs:
-                s = track.smoothed()
-                shown.append(m)
-                labels.append(str(track.track_id))
+            shown, labels = display_tracks(pairs)
             canvas = draw(frame, shown, cal, roi=args.roi, labels=labels)
             status = "calibrated" if cal else "place reference sheet and press [c]"
             cv2.putText(canvas, f"HonestRuler {__version__} | {status}", (10, 25),
