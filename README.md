@@ -2,11 +2,12 @@
 
 ### A ruler that tells you how wrong it might be.
 
+[![Tests](https://github.com/soham0777/honest-ruler/actions/workflows/tests.yml/badge.svg)](https://github.com/soham0777/honest-ruler/actions/workflows/tests.yml)
+[![Live demo](https://img.shields.io/badge/demo-in_your_browser-00b8d4.svg)](https://soham0777.github.io/honest-ruler/)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 ![The pipeline on a real scene: sheet found, two objects measured with error bars](docs/assets/pipeline.gif)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/tests-14%20passing-brightgreen.svg)](tests/)
 
 Point any webcam at a dark mat, drop a sheet of A4, Letter or a bank card into the frame,
 and HonestRuler reads the length, width, area and angle of the objects around it, in millimetres.
@@ -101,6 +102,22 @@ Objects touching the reference sheet can merge with it and get skipped or mis-me
 
 ---
 
+## How it works
+
+```mermaid
+flowchart LR
+    F[Camera frame or photo] --> R[Find the reference<br/>A4 · Letter · bank card]
+    R --> H["Homography<br/>pixels → millimetres"]
+    H --> Q{"Outline fit<br/>good enough?"}
+    Q -->|no| R
+    Q -->|yes| S[Segment objects<br/>on the dark mat]
+    S --> M["Length, width, area, angle<br/>(min-area rectangle in mm)"]
+    M --> U["Uncertainty<br/>fit · pixel · bias · distance"]
+    U --> G[Grade A / B / C]
+    G --> O[Overlay + JSON report<br/>with its calibration attached]
+    S --> T[Track objects<br/>frame to frame]
+```
+
 ## The idea: honest measurements
 
 A measurement without an error bar is a guess dressed up as a fact. HonestRuler carries three
@@ -119,6 +136,15 @@ The result is a grade:
 | **A** | Worst relative uncertainty ≤ 1 % |
 | **B** | Worst relative uncertainty ≤ 3 % |
 | **C** | Worse than 3 %. Treat with caution or re-measure closer to the reference |
+
+![A 160 by 100 mm object slides away from an A4 sheet; its error bar grows from 0.85 mm and its grade drops from A to B to C](docs/assets/uncertainty.gif)
+
+*The same formula and grade thresholds as `honest_ruler/measure.py`, animated by [`tools/make_uncertainty_gif.py`](tools/make_uncertainty_gif.py). The object size, the 0.5 mm-per-pixel scale and the 0.3 mm fit error are example values.*
+
+Two things the curve makes plain:
+
+- **Stay close to the sheet.** For a paperback-sized object the grade is A while it sits within about 25 mm of the sheet, B out to about 140 mm, and C beyond.
+- **Small objects need more pixels.** The pixel and edge-bias terms do not shrink with the object, so at 0.5 mm per pixel even a 30 mm part touching the sheet is grade B (±0.85 mm is 2.8 %). Move the camera closer, or use a higher resolution, to measure small parts at grade A.
 
 Full derivation: [docs/METHOD.md](docs/METHOD.md).
 
@@ -155,6 +181,7 @@ honest-ruler/
 ├── tests/               14 Python tests: calibration, measurement, tracking, CLI
 ├── tests-js/            9 JavaScript tests for the browser vision kernels
 ├── docs/METHOD.md       the maths behind the error bars
+├── tools/               GIF makers for the README (pipeline, uncertainty)
 ├── examples/sample_report.json
 └── requirements.txt
 ```
