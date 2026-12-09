@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "honest-ruler"
+version = "2.0.0"
+description = "A ruler that tells you how wrong it might be: webcam measurement with per-measurement uncertainty."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["opencv-python>=4.8.0", "numpy>=1.24.0"]
+
+[project.scripts]
+honest-ruler = "honest_ruler.cli:main"
+
+[tool.setuptools]
+packages = ["honest_ruler"]

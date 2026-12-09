@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HonestRuler · A ruler that tells you how wrong it might be</title>
+  <meta name="description" content="Measure real-world size from a webcam or photo, with an error bar and a grade on every number. Runs in your browser.">
+  <meta property="og:title" content="HonestRuler">
+  <meta property="og:description" content="A ruler that tells you how wrong it might be.">
+  <meta name="theme-color" content="#07100f">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2307100f'/%3E%3Cpath d='M6 22 L26 10' stroke='%235eead4' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M9 19v-3M13 17v-3M17 15v-3M21 13v-3' stroke='%23fbbf24' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=3">
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <header class="nav">
+    <a class="brand" href="#top"><span class="logo" aria-hidden="true"></span>HonestRuler</a>
+    <nav>
+      <a href="#try">Try it</a>
+      <a href="#how">How the error bar works</a>
+      <a href="#limits">Limits</a>
+      <a class="gh" href="https://github.com/">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <p class="eyebrow reveal" style="--d:0">webcam · A4 reference · open source</p>
+      <h1 class="headline">
+        <span class="word" style="--d:1">A ruler</span>
+        <span class="word" style="--d:2">that</span>
+        <span class="word shine" style="--d:3">tells&nbsp;you</span>
+        <span class="word" style="--d:4">how</span>
+        <span class="word" style="--d:5">wrong</span>
+        <span class="word" style="--d:6">it</span>
+        <span class="word" style="--d:7">might</span>
+        <span class="word" style="--d:8">be.</span>
+      </h1>
+      <p class="lede reveal" style="--d:9">
+        Put an A4 sheet, a Letter sheet or a bank card on your desk. HonestRuler reads the length, width and area of
+        what sits beside it, in millimetres, and attaches an <strong>error bar and a grade</strong> to every number.
+      </p>
+      <div class="cta reveal" style="--d:10">
+        <a class="btn primary" href="#try" data-action="demo-jump">Run the demo</a>
+        <a class="btn ghost" href="#try" data-action="camera-jump">Use my webcam</a>
+      </div>
+
+      <!-- Hero visual: a ruler with a measurement sliding into place -->
+      <div class="hero-ruler reveal" style="--d:11" aria-hidden="true">
+        <div class="ruler">
+          <div class="ruler-ticks"></div>
+          <div class="object" id="heroObject"></div>
+          <div class="band"><span class="band-l"></span><span class="band-r"></span><span class="band-fill"></span></div>
+          <div class="band-label" id="heroLabel">150.0 ± 2.2 mm · grade B</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRY IT -->
+    <section class="panel" id="try">
+      <div class="section-head">
+        <p class="kicker">Try it in your browser</p>
+        <h2>Nothing to install. Your camera never leaves your device.</h2>
+        <p class="muted">First load downloads OpenCV.js (about 10 MB) from docs.opencv.org. After that everything runs locally.</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-mode="demo" aria-selected="true">Demo scene</button>
+        <button class="tab" role="tab" data-mode="camera" aria-selected="false">My webcam</button>
+        <button class="tab" role="tab" data-mode="photo" aria-selected="false">Upload a photo</button>
+      </div>
+
+      <div class="workbench">
+        <div class="stage-wrap">
+          <div class="stage" id="stageBox">
+            <canvas id="stage" width="1280" height="720"></canvas>
+            <div class="scanline" id="scanline" hidden></div>
+            <div class="stage-empty" id="stageEmpty">
+              <p>Press <strong>Run the demo</strong> to watch HonestRuler find a sheet and measure two objects.</p>
+            </div>
+          </div>
+          <div class="controls">
+            <button class="btn primary" id="primaryBtn">Run demo</button>
+            <button class="btn ghost" id="recalBtn" hidden>Recalibrate</button>
+            <label class="btn ghost file" id="fileLabel" hidden>Choose photo<input type="file" id="file" accept="image/*"></label>
+            <button class="btn ghost" id="saveBtn" disabled>Download JSON</button>
+            <span class="status" id="status" role="status"></span>
+          </div>
+        </div>
+
+        <aside class="side">
+          <h3>Pipeline</h3>
+          <ol class="steps" id="steps">
+            <li data-step="load"><span class="dot"></span>Load OpenCV.js</li>
+            <li data-step="find"><span class="dot"></span>Find the reference sheet</li>
+            <li data-step="fit"><span class="dot"></span>Fit the pixel-to-mm homography</li>
+            <li data-step="segment"><span class="dot"></span>Segment objects</li>
+            <li data-step="measure"><span class="dot"></span>Measure and attach uncertainty</li>
+          </ol>
+          <h3>Log</h3>
+          <div class="log" id="log" aria-live="polite"></div>
+        </aside>
+      </div>
+
+      <div class="results" id="results"></div>
+    </section>
+
+    <!-- HOW -->
+    <section class="panel" id="how">
+      <div class="section-head">
+        <p class="kicker">The novelty</p>
+        <h2>Every number arrives with its own error bar.</h2>
+        <p class="muted">Most measuring tools show one number and stay quiet. Drag the sliders to see what drives the uncertainty.</p>
+      </div>
+
+      <div class="explainer">
+        <div class="sliders">
+          <label>Distance from the reference sheet <output id="vDist">100</output> mm
+            <input type="range" id="sDist" min="0" max="400" value="100">
+          </label>
+          <label>Resolution: <output id="vPx">0.55</output> mm per pixel
+            <input type="range" id="sPx" min="0.1" max="1.5" step="0.01" value="0.55">
+          </label>
+          <label>Calibration outline fit <output id="vFit">0.24</output> mm RMS
+            <input type="range" id="sFit" min="0" max="2" step="0.01" value="0.24">
+          </label>
+          <label>Measured length <output id="vVal">150</output> mm
+            <input type="range" id="sVal" min="20" max="300" value="150">
+          </label>
+        </div>
+
+        <div class="readout">
+          <div class="bigvalue"><span id="outVal">150.0</span><span class="pm">±</span><span id="outU">2.2</span><span class="unit">mm</span></div>
+          <div class="grade-chip" id="outGrade">B</div>
+          <div class="rule" id="rule">
+            <div class="rule-track"></div>
+            <div class="rule-band" id="ruleBand"></div>
+            <div class="rule-mark" id="ruleMark"></div>
+          </div>
+          <div class="terms" id="terms"></div>
+        </div>
+      </div>
+      <p class="formula">u = √( u<sub>fit</sub>² + (0.5·s)² + (1.5·s)² + (0.02·d)² ) &nbsp; · &nbsp; s = mm per pixel &nbsp; · &nbsp; d = mm from the reference</p>
+    </section>
+
+    <!-- LIMITS -->
+    <section class="panel" id="limits">
+      <div class="section-head">
+        <p class="kicker">Honest limits</p>
+        <h2>What it cannot do yet.</h2>
+      </div>
+      <ul class="limits">
+        <li><strong>Flat objects only.</strong> It measures footprints on the mat. Height needs depth sensing.</li>
+        <li><strong>Accuracy is checked on synthetic scenes.</strong> The demo has exact ground truth. Real webcams still need the constants re-measured.</li>
+        <li><strong>Objects that touch the sheet</strong> can merge with it and get skipped or mis-measured.</li>
+        <li><strong>Lighting matters.</strong> A dark, matte mat with an even light gives the best results.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p>HonestRuler · MIT licence · built with OpenCV.js · <a href="METHOD.md">Read the method</a></p>
+  </footer>
+
+  <script src="vision.js?v=5"></script>
+  <script src="app.js?v=5" defer></script>
+</body>
+</html>
