@@ -255,13 +255,16 @@ async function scanAnimation(img) {
   ui.scanline.hidden = false;
   const dur = reduceMotion ? 1 : 1400, t0 = performance.now();
   await new Promise((resolve) => {
+    let done = false;
+    const finish = () => { if (!done) { done = true; resolve(); } };
     const step = (t) => {
       const p = Math.min(1, (t - t0) / dur);
       drawFrame(img);
       ui.scanline.style.transform = `translateY(${p * (100 + 13) - 13}%)`;
-      if (p < 1) requestAnimationFrame(step); else resolve();
+      if (p < 1) requestAnimationFrame(step); else finish();
     };
     requestAnimationFrame(step);
+    setTimeout(finish, dur + 150); // fallback: browsers pause animation frames in background tabs
   });
   ui.scanline.hidden = true;
 }
