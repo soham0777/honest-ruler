@@ -21,7 +21,7 @@ Every number comes with **its own error bar and a grade**, so you know how far t
 
 ## Try it in your browser
 
-**Live demo:** `https://soham0777.github.io/honest-ruler/` *(enabled after you push, see the setup note below)*
+**Live demo:** https://soham0777.github.io/honest-ruler/
 
 Open the page, press **Run demo**, and watch HonestRuler find an A4 sheet and measure two objects, with
 the known answers shown for comparison. Then try **My webcam** or **Upload a photo**.
@@ -182,10 +182,9 @@ node tests-js/vision.test.js       # JavaScript: 9 tests for the browser kernels
 
 ## Publishing the demo (GitHub Pages)
 
-1. Push this repository to GitHub.
-2. In the repository, go to **Settings → Pages**.
-3. Set **Source** to *Deploy from a branch*, **Branch** to `main`, and **Folder** to `/docs`.
-4. The site appears at `https://soham0777.github.io/honest-ruler/` after a minute or two.
+This repository is already set up. If you fork it, in your fork go to **Settings → Pages**, set
+**Source** to *Deploy from a branch*, **Branch** to `main`, and **Folder** to `/docs`. Your demo then lives at
+`https://<your-username>.github.io/honest-ruler/`.
 
 ## License
 
