@@ -3,6 +3,8 @@
 ### A ruler that tells you how wrong it might be.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+![The pipeline on a real scene: sheet found, two objects measured with error bars](docs/assets/pipeline.gif)
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 [![Tests](https://img.shields.io/badge/tests-14%20passing-brightgreen.svg)](tests/)
 
