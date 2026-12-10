@@ -7,7 +7,9 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-![The pipeline on a real scene: sheet found, two objects measured with error bars](docs/assets/pipeline.gif)
+![The pipeline on a test scene with known sizes: sheet found, two objects measured with error bars](docs/assets/pipeline.gif)
+
+<sub>A synthetic test scene from <code>python -m honest_ruler demo</code>: every size is known, so each error bar can be checked against the truth.</sub>
 
 Point any webcam at a dark mat, drop a sheet of A4, Letter or a bank card into the frame,
 and HonestRuler reads the length, width, area and angle of the objects around it, in millimetres.
