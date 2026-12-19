@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use HonestRuler in your work, please cite it using the metadata below."
+title: "HonestRuler: Per-Measurement Uncertainty Metrology from Planar Reference Calibration"
+abstract: "A webcam and offline photo measurement tool using planar paper/card homographies with analytical uncertainty error bars across Python CLI and zero-dependency browser JS."
+version: "2.0.0"
+date-released: 2026-12-10
+license: "MIT"
+authors:
+  - family-names: "Kadu"
+    given-names: "Soham Prabhakar"
+    email: "kadusoham64@gmail.com"
+    orcid: "https://orcid.org/0009-0009-2791-8755"
+    affiliation: "Department of Artificial Intelligence & Machine Learning, School of Engineering & Technology, Sanjivani University, Kopargaon, Maharashtra, India"
+repository-code: "https://github.com/soham0777/honest-ruler"
+url: "https://soham0777.github.io/honest-ruler/"
+keywords:
+  - computer-vision
+  - metrology
+  - uncertainty-quantification
+  - homography
+  - opencv
